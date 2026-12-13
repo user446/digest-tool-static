@@ -1,0 +1,12 @@
+curl --request POST "https://openrouter.ai/api/v1/chat/completions" \
+  --header "Authorization: Bearer ${OPENROUTER_API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data-raw '{
+    "model": "liquid/lfm-3-1.7b:free",
+    "messages": [
+      { "role": "system", "content": "{{instructions}}" },
+      { "role": "user", "content": "{{evidence}}" }
+    ],
+    "stream": false,
+    "max_tokens": 4608
+  }'

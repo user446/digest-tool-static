@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Modules/Core/DigestTool.Core.csproj" />
+    <ProjectReference Include="../Modules/Sources/DigestTool.Sources.csproj" />
+    <ProjectReference Include="../Modules/Intelligence/DigestTool.Intelligence.csproj" />
+    <ProjectReference Include="../Modules/Storage/DigestTool.Storage.csproj" />
+    <ProjectReference Include="../Modules/Demo/DigestTool.Demo.csproj" />
+    <ProjectReference Include="../Modules/Presentation/DigestTool.Presentation.csproj" />
+    <ProjectReference Include="../Modules/Application/DigestTool.Application.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Preview.css" />
+    <EmbeddedResource Include="Fonts/*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/DigestTool.Core.csproj" />
+  </ItemGroup>
+</Project>

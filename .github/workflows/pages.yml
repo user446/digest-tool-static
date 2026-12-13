@@ -1,0 +1,122 @@
+name: Digest Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Digest to publish
+        type: choice
+        required: true
+        default: demo
+        options:
+          - demo
+          - live
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: digest-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' || vars.DIGEST_DAILY == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LIVE: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build CLI
+        run: dotnet build CLI -c Release
+
+      - name: Render demo
+        if: env.LIVE != 'true'
+        run: dotnet run --project CLI --no-build -c Release -- demo
+
+      - name: Verify private archive
+        if: env.LIVE == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+          ARCHIVE: ${{ secrets.ARCHIVE_REPOSITORY }}
+        run: |
+          test -n "$GH_TOKEN"
+          test -n "$ARCHIVE"
+          test "$(gh api "repos/$ARCHIVE" --jq '.visibility')" = private
+
+      - name: Load archive
+        if: env.LIVE == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ secrets.ARCHIVE_REPOSITORY }}
+          token: ${{ secrets.ARCHIVE_TOKEN }}
+          path: .digest-archive
+          ref: main
+
+      - name: Update digest
+        if: env.LIVE == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_REFRESH_TOKEN: ${{ secrets.REDDIT_REFRESH_TOKEN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: |
+          test -n "$OPENROUTER_API_KEY"
+          mkdir -p Data .digest-archive/Live
+          ln -s "$GITHUB_WORKSPACE/.digest-archive/Live" Data/Live
+          result=0
+          dotnet run --project CLI --no-build -c Release -- run > "$RUNNER_TEMP/digest.log" 2>&1 || result=$?
+          case "$result" in
+            0) ;;
+            3|4) echo "::warning::Update incomplete (exit $result). Publishing saved content and current status." ;;
+            *) echo "::error::Digest failed (exit $result)."; exit "$result" ;;
+          esac
+
+      - name: Save private archive
+        if: env.LIVE == 'true'
+        working-directory: .digest-archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all -- Live
+          if ! git diff --cached --quiet; then
+            git commit --quiet -m "Update digest archive"
+            git push --quiet origin HEAD:main
+          fi
+
+      - name: Stage the single public page
+        run: |
+          test -s Build/Site/index.html
+          mkdir "$RUNNER_TEMP/site"
+          cp Build/Site/index.html "$RUNNER_TEMP/site/index.html"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,41 @@
+[
+  {
+    "field": "domain",
+    "pattern": "multicastgames.com"
+  },
+  {
+    "field": "account",
+    "pattern": "multicast-games",
+    "source": "reddit"
+  },
+  {
+    "field": "account",
+    "pattern": "multicast_games",
+    "source": "x"
+  },
+  {
+    "field": "account",
+    "pattern": "butcherheroplay",
+    "source": "youTube"
+  },
+  {
+    "field": "urlPrefix",
+    "pattern": "https://store.steampowered.com/app/4744010/"
+  },
+  {
+    "field": "urlPrefix",
+    "pattern": "https://steamcommunity.com/app/4744010/announcements/"
+  },
+  {
+    "field": "urlPrefix",
+    "pattern": "https://www.instagram.com/butcher_official_hero/"
+  },
+  {
+    "field": "urlPrefix",
+    "pattern": "https://www.tiktok.com/@multicast_games"
+  },
+  {
+    "field": "urlPrefix",
+    "pattern": "https://www.facebook.com/ButcherHeroofficial/"
+  }
+]

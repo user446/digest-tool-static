@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="Modules/Core/DigestTool.Core.csproj" />
+  <Project Path="Modules/Sources/DigestTool.Sources.csproj" />
+  <Project Path="Modules/Intelligence/DigestTool.Intelligence.csproj" />
+  <Project Path="Modules/Storage/DigestTool.Storage.csproj" />
+  <Project Path="Modules/Demo/DigestTool.Demo.csproj" />
+  <Project Path="Modules/Presentation/DigestTool.Presentation.csproj" />
+  <Project Path="Modules/Application/DigestTool.Application.csproj" />
+  <Project Path="CLI/DigestTool.CLI.csproj" />
+</Solution>

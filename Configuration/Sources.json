@@ -1,0 +1,18 @@
+{
+  "websites": [
+    {
+      "kind": "index",
+      "url": "https://butcherhero-guide.com/guides/"
+    },
+    {
+      "kind": "feed",
+      "url": "https://mobilegamer.biz/feed/"
+    }
+  ],
+  "sources": {
+    "web": { "enabled": true },
+    "youTube": { "enabled": true, "searchPages": 1 },
+    "reddit": { "enabled": true, "searchPages": 1, "communities": "ButcherHero_HooknChew" },
+    "x": { "enabled": false, "searchPages": 1 }
+  }
+}
